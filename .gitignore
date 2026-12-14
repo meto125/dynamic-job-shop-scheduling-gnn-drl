@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# training runs (checkpoints, TensorBoard events); final models get copied to models/
+runs/
+
+# raw third-party downloads; the files we use are copied into data/benchmarks/instances/
+data/benchmarks/raw/
+
+# the paper PDF is copyrighted (IEEE): keep it local, never commit it
+*.pdf

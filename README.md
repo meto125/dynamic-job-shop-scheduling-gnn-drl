@@ -1,0 +1,61 @@
+# Liu & Huang (2023) replication: GNN + PPO for dynamic job-shop scheduling
+
+A from-scratch replication of
+
+> C.-L. Liu and T.-H. Huang, "Dynamic Job-Shop Scheduling Problems Using Graph Neural Network and Deep Reinforcement Learning," *IEEE Trans. Systems, Man, and Cybernetics: Systems* 53(11):6836–6848, 2023. DOI 10.1109/TSMC.2023.3287655.
+
+The specification is [SPEC.md](SPEC.md). Every choice the paper leaves open, and every deviation, is in [DECISIONS.md](DECISIONS.md).
+
+**Status:** build steps 1–7 of SPEC §11 (simulator, baselines, features, model, PPO). Full training, GA/TS and the experiments E2–E7 come next.
+
+## Differences from the paper you should know about
+
+- **PyTorch Geometric instead of DGL** (DGL is hard to install now). The GNN is written by hand on top of PyG's data batching and scatter utilities.
+- **Loss scaling (DECISIONS T4).** Returns are z-scored per episode, each loss term is averaged over an episode's steps, and the episode losses are summed. This is inferred from the paper's Fig. 5 loss and entropy curves; the literal reading of Algorithm 1 (raw returns, sums over steps) is available with `--set ppo.return_norm=none ppo.loss_reduction=sum`.
+- **Model selection (DECISIONS T3).** Results are reported for the checkpoint with the best greedy mean makespan on a fixed 100-instance static validation set, evaluated every 100 iterations. The paper does not say how it selected models.
+- **GA and TS** are textbook versions (the paper gives no details), with the time budget of SPEC §6.2.
+- **OPT** uses OR-Tools CP-SAT instead of CPLEX.
+
+## Setup (Windows, PowerShell)
+
+```powershell
+python -m venv .venv
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install torch_geometric ortools numpy scipy pandas matplotlib pyyaml pytest tensorboard
+```
+
+Benchmarks: the 162 public instances (abz, ft, la, orb, swv, ta, yn) are in `data/benchmarks/instances/`, copied from [JSPLIB](https://github.com/tamy0612/JSPLIB) by `scripts/prepare_benchmarks.py`, with optimum or best-known makespans in `data/benchmarks/bks.csv`. JSPLIB lists no bounds for ta71–80; the paper reports those as raw makespans only. A few open instances have slightly better published upper bounds than JSPLIB lists, which moves their RSE by at most about 0.3%.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+## Training
+
+```powershell
+.\.venv\Scripts\python.exe scripts\train.py --config configs\train_6x6.yaml
+```
+
+Runs write `runs/<name>/metrics.csv` (per-iteration reward, makespan, losses, entropy, wall time, validation makespan), TensorBoard events, `best.pt` and `last.pt`.
+
+## Layout
+
+```
+djssp/        instances, simulator, validator, features, model, PPO, baselines
+configs/      training and evaluation configs
+scripts/      train, prepare_benchmarks (experiment scripts come later)
+tests/        one test file per build step
+data/         benchmark instances and best-known makespans
+```
+
+## Hardware
+
+Development machine: AMD Ryzen 7 5800H (8 cores / 16 threads), NVIDIA RTX 3060 Laptop GPU (6 GB), 16 GB RAM, Windows 11. Run times will be added once measured.

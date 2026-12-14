@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "djssp"
+version = "0.1.0"
+description = "Replication of Liu & Huang (2023): GNN + PPO for dynamic job-shop scheduling"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.0",
+    "torch_geometric>=2.4",
+    "ortools>=9.8",
+    "numpy",
+    "scipy",
+    "pandas",
+    "matplotlib",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+tensorboard = ["tensorboard"]
+
+[tool.setuptools.packages.find]
+include = ["djssp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long-running tests (deselect with -m 'not slow')"]
