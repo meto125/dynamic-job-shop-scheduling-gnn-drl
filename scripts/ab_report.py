@@ -12,6 +12,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import yaml  # noqa: E402
@@ -77,10 +78,13 @@ def main() -> None:
     ax1.set_title("Training episodes", loc="left", color=INK)
     ax2.set_title("Validation set", loc="left", color=INK)
     ax1.legend(frameon=False)
-    ax2.legend(frameon=False, loc="upper right")
+    handles = [Line2D([0], [0], color=c, lw=2) for c in SERIES[:len(labels)]]
+    ax2.legend(handles, labels, frameon=False, loc="upper right")
+    fig.text(0.01, -0.02, "Both runs train on the same instance pool, so the training curves move together with "
+             "instance difficulty; the validation set is fixed.", color=INK2, fontsize=8.5)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out.with_suffix(".png"), dpi=150)
+    fig.savefig(out.with_suffix(".png"), dpi=150, bbox_inches="tight")
 
     lines = [f"# Build step 7: 200-iteration A/B on {cfg['env']['n_jobs']}x{cfg['env']['n_machines']}", "",
              "| Run | Val. makespan at 0 | Best val. makespan | Final val. makespan | Train makespan, first 10 it. | Train makespan, last 10 it. | s/iteration |",

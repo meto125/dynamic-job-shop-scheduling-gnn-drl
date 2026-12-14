@@ -269,9 +269,12 @@ class Trainer:
             self.iteration += 1
             self.pool.popleft()
             self.pool.append(self._new_instance())
-            val = ""
+            t_iter = time.perf_counter() - t0
+            val, t_val = "", ""
             if self.iteration % self.cfg.val_every == 0 or self.iteration == total:
+                t1 = time.perf_counter()
                 val = self.validate()
+                t_val = time.perf_counter() - t1
                 if val < self.best_val:
                     self.best_val = val
                     self.save("best.pt", val)
@@ -280,8 +283,8 @@ class Trainer:
                        mean_reward=float(np.mean([e.total_reward for e in episodes])),
                        mean_makespan=float(np.mean([e.makespan for e in episodes])),
                        **stats,
-                       rollout_time=t_roll, iter_time=time.perf_counter() - t0,
-                       elapsed=time.perf_counter() - t_start, val_makespan=val)
+                       rollout_time=t_roll, iter_time=t_iter,
+                       elapsed=time.perf_counter() - t_start, val_makespan=val, val_time=t_val)
             self._log(row)
             if verbose_every and (self.iteration % verbose_every == 0 or val != ""):
                 vs = f"  val {val:.2f} (best {self.best_val:.2f})" if val != "" else ""
