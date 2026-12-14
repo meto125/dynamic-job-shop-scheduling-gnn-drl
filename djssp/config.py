@@ -73,7 +73,7 @@ class TrainConfig:
     val_size: int = 100
     val_seed: int = 9001
     device: str = "auto"                # "auto" | "cpu" | "cuda"
-    rollout_threads: int = 2            # torch CPU threads for rollout inference
+    rollout_threads: int = 1            # torch CPU threads per training process (1 is fastest)
     log_tensorboard: bool = True
     out_dir: str = "runs"
 

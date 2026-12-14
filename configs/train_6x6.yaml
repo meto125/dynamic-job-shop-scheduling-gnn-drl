@@ -37,6 +37,6 @@ val_every: 100               # T3
 val_size: 100
 val_seed: 9001
 device: auto
-rollout_threads: 2
+rollout_threads: 1
 log_tensorboard: true
 out_dir: runs
