@@ -55,8 +55,8 @@ class PPOConfig:
     c_p: float = 1.0
     c_v: float = 0.5
     c_e: float = 0.01
-    return_norm: str = "episode"        # T4: "episode" | "none"
-    loss_reduction: str = "episode_mean"  # T4: "episode_mean" | "sum" | "mean"
+    return_norm: str = "none"           # T4: "none" (literal Algorithm 1, default) | "episode" (Fig. 5 fit)
+    loss_reduction: str = "sum"         # T4: "sum" (default) | "episode_mean" (Fig. 5 fit) | "mean"
     adv_norm: bool = False              # T1
     gae: bool = False                   # T1
     gae_lambda: float = 1.0

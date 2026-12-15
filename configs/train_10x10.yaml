@@ -28,8 +28,8 @@ ppo:
   c_p: 1.0
   c_v: 0.5
   c_e: 0.01
-  return_norm: episode       # T4 (literal Algorithm 1: none)
-  loss_reduction: episode_mean  # T4 (literal Algorithm 1: sum)
+  return_norm: none          # T4: literal Algorithm 1, chosen on validation (Fig. 5 fit: episode)
+  loss_reduction: sum        # T4 (Fig. 5 fit: episode_mean)
   adv_norm: false            # T1
   gae: false                 # T1
   gae_lambda: 1.0

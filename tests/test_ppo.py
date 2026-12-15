@@ -21,8 +21,8 @@ def test_returns_undiscounted():
     assert episode_returns([1.0, -2.0, 0.5], 1.0).tolist() == [-0.5, -1.5, 0.5]
 
 
-@pytest.mark.parametrize("mode", [dict(), dict(return_norm="none", loss_reduction="sum"),
-                                  dict(loss_reduction="mean", adv_norm=True),
+@pytest.mark.parametrize("mode", [dict(), dict(return_norm="episode", loss_reduction="episode_mean"),
+                                  dict(return_norm="episode", loss_reduction="mean", adv_norm=True),
                                   dict(return_norm="none", gae=True, gae_lambda=0.95)])
 def test_trainer_runs_and_old_policy_matches(tmp_path, mode):
     tr = Trainer(tiny_cfg(**mode), run_dir=tmp_path)

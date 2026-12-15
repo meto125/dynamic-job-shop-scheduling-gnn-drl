@@ -1,9 +1,9 @@
 # Build step 7: 200-iteration A/B on 6x6
 
-| Run | Val. makespan at 0 | Best val. makespan | Final val. makespan | Train makespan, first 10 it. | Train makespan, last 10 it. | s/iteration |
-|---|---|---|---|---|---|---|
-| Fig. 5 setup (default) | 66.22 | 62.71 | 63.18 | 65.27 | 62.53 | 0.42 |
-| Literal Algorithm 1 | 66.22 | 59.86 | 60.04 | 65.20 | 61.59 | 0.42 |
+| Run | Val. makespan at 0 | Best val. makespan (iteration) | Final val. makespan | Mean of last 5 val. | Train makespan, first 10 it. | Train makespan, last 10 it. | s/iteration |
+|---|---|---|---|---|---|---|---|
+| Fig. 5 setup (default) | 66.22 | 62.71 (175) | 63.18 | 63.27 | 65.27 | 62.53 | 0.42 |
+| Literal Algorithm 1 | 66.22 | 59.86 (125) | 60.04 | 60.24 | 65.20 | 61.59 | 0.42 |
 
 Baselines on the same validation instances (mean makespan):
 
