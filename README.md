@@ -30,7 +30,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install torch_geometric ortools numpy scipy pandas matplotlib pyyaml pytest tensorboard
 ```
 
-Benchmarks: the 162 public instances (abz, ft, la, orb, swv, ta, yn) are in `data/benchmarks/instances/`, copied from [JSPLIB](https://github.com/tamy0612/JSPLIB) by `scripts/prepare_benchmarks.py`, with optimum or best-known makespans in `data/benchmarks/bks.csv`. JSPLIB lists no bounds for ta71–80; the paper reports those as raw makespans only. A few open instances have slightly better published upper bounds than JSPLIB lists, which moves their RSE by at most about 0.3%.
+Benchmarks: the 162 public instances (abz, ft, la, orb, swv, ta, yn) are in `data/benchmarks/instances/`, copied from [JSPLIB](https://github.com/tamy0612/JSPLIB) by `scripts/prepare_benchmarks.py`, with optimum or best-known makespans in `data/benchmarks/bks.csv`. JSPLIB lists no bounds for ta71–80; the paper reports those as raw makespans only. A few open instances have slightly better published upper bounds than JSPLIB lists, which moves their RSE by at most about 0.3%. `scripts/verify_benchmarks.py` checks every instance against an independent source, [OR-Library](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/jobshopinfo.html): the 82 classic instances against its `jobshop1.txt`, and ta01–80 by regenerating them with Taillard's published generator and seeds. All 162 match.
 
 ## Tests
 
@@ -51,7 +51,7 @@ Runs write `runs/<name>/metrics.csv` (per-iteration reward, makespan, losses, en
 ```
 djssp/        instances, simulator, validator, features, model, PPO, baselines
 configs/      training and evaluation configs
-scripts/      train, prepare_benchmarks (experiment scripts come later)
+scripts/      train, prepare_benchmarks, verify_benchmarks (experiment scripts come later)
 tests/        one test file per build step
 data/         benchmark instances and best-known makespans
 ```
