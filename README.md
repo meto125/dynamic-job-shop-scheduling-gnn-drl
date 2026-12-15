@@ -6,14 +6,14 @@ A from-scratch replication of
 
 The specification is [SPEC.md](SPEC.md). Every choice the paper leaves open, and every deviation, is in [DECISIONS.md](DECISIONS.md).
 
-**Status:** build steps 1–8 of SPEC §11 are done (simulator, baselines, features, model, PPO, batched rollouts), with 62 passing tests. The step-7 check is in [results/step7_ab.md](results/step7_ab.md). Step 9 is done: the 6×6 and 10×10 models are trained with both loss setups ([results/full_6x6_ab.md](results/full_6x6_ab.md), [results/full_10x10_ab.md](results/full_10x10_ab.md)), and the E7 ablation variants are retrained ([results/ablations_validation.md](results/ablations_validation.md)). All models are in [models/](models/README.md). GA/TS and the experiments E2–E7 come next.
+**Status:** build steps 1–10 of SPEC §11 are done (simulator, baselines, features, model, PPO, batched rollouts), with 75 passing tests. The step-7 check is in [results/step7_ab.md](results/step7_ab.md). Step 9 is done: the 6×6 and 10×10 models are trained with both loss setups ([results/full_6x6_ab.md](results/full_6x6_ab.md), [results/full_10x10_ab.md](results/full_10x10_ab.md)), and the E7 ablation variants are retrained ([results/ablations_validation.md](results/ablations_validation.md)). All models are in [models/](models/README.md). Step 10 is done: GA and TS, static and with dynamic re-planning (`djssp/baselines/`). The experiments E2–E7 come next.
 
 ## Differences from the paper you should know about
 
 - **PyTorch Geometric instead of DGL** (DGL is hard to install now). The GNN is written by hand on top of PyG's data batching and scatter utilities.
 - **Loss scaling (DECISIONS T4).** Training uses Algorithm 1 as written: raw returns, and every loss term summed over all steps of all episodes. The paper's Fig. 5 loss and entropy curves fit a different setup (returns z-scored per episode, loss terms averaged per episode), so our loss curves are on a much larger scale than Fig. 5. That setup is available with `--set ppo.return_norm=episode ppo.loss_reduction=episode_mean`, but on 6×6 it learned far worse: best validation makespan 61.1 against 58.5 (`results/full_6x6_ab.md`).
 - **Model selection (DECISIONS T3).** Results are reported for the checkpoint with the best greedy mean makespan on a fixed 100-instance static validation set, evaluated every 100 iterations. The paper does not say how it selected models.
-- **GA and TS** are textbook versions (the paper gives no details), with the time budget of SPEC §6.2.
+- **GA and TS** are textbook versions (the paper gives no details), with the time budget of SPEC §6.2. TS evaluates semi-active schedules rather than the SPEC's non-delay decoding, which kept it far from the paper's TS quality (4.4% vs 0.4% above OPT on 6×6; DECISIONS M1b, `results/step10_search_check.md`).
 - **OPT** uses OR-Tools CP-SAT instead of CPLEX.
 
 ## Setup (Windows, PowerShell)
@@ -51,7 +51,7 @@ Runs write `runs/<name>/metrics.csv` (per-iteration reward, makespan, losses, en
 ```
 djssp/        instances, simulator, validator, features, model, PPO, baselines
 configs/      training and evaluation configs
-scripts/      train, prepare_benchmarks, verify_benchmarks (experiment scripts come later)
+scripts/      train, prepare_benchmarks, verify_benchmarks, check_search_baselines (experiment scripts come later)
 tests/        one test file per build step
 data/         benchmark instances and best-known makespans
 ```
