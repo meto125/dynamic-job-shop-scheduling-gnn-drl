@@ -1,0 +1,41 @@
+name: abl_nosd_6x6
+seed: 0
+env:
+  n_jobs: 6
+  n_machines: 6
+  low: 1
+  high: 10
+  ect_from_now: false
+  expected_repair: null
+model:
+  num_layers: 2
+  hidden: 16
+  embed: 16
+  actor_hidden: 32
+  critic_hidden: 64
+  use_solved_disjunctive: false
+  use_mlp_a: true
+  single_node: skip
+  d_include_self: false
+ppo:
+  iterations: 5000
+  episodes: 10
+  epochs: 2
+  lr: 0.0002
+  gamma: 1.0
+  clip: 0.2
+  c_p: 1.0
+  c_v: 0.5
+  c_e: 0.01
+  return_norm: none
+  loss_reduction: sum
+  adv_norm: false
+  gae: false
+  gae_lambda: 1.0
+val_every: 100
+val_size: 100
+val_seed: 9001
+device: auto
+rollout_threads: 1
+log_tensorboard: true
+out_dir: runs

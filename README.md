@@ -6,7 +6,7 @@ A from-scratch replication of
 
 The specification is [SPEC.md](SPEC.md). Every choice the paper leaves open, and every deviation, is in [DECISIONS.md](DECISIONS.md).
 
-**Status:** build steps 1–8 of SPEC §11 are done (simulator, baselines, features, model, PPO, batched rollouts), with 62 passing tests. The step-7 check is in [results/step7_ab.md](results/step7_ab.md). Step 9: the 6×6 model is trained (`runs/full_6x6_literal`, comparison in [results/full_6x6_ab.md](results/full_6x6_ab.md)); the 10×10 model is next, then GA/TS and the experiments E2–E7.
+**Status:** build steps 1–8 of SPEC §11 are done (simulator, baselines, features, model, PPO, batched rollouts), with 62 passing tests. The step-7 check is in [results/step7_ab.md](results/step7_ab.md). Step 9 is done: the 6×6 and 10×10 models are trained with both loss setups ([results/full_6x6_ab.md](results/full_6x6_ab.md), [results/full_10x10_ab.md](results/full_10x10_ab.md)), and the E7 ablation variants are retrained ([results/ablations_validation.md](results/ablations_validation.md)). All models are in [models/](models/README.md). GA/TS and the experiments E2–E7 come next.
 
 ## Differences from the paper you should know about
 
@@ -60,4 +60,4 @@ data/         benchmark instances and best-known makespans
 
 Development machine: AMD Ryzen 7 5800H (8 cores / 16 threads), NVIDIA RTX 3060 Laptop GPU (6 GB), 16 GB RAM, Windows 11, PyTorch 2.11 (CUDA 12.8), PyG 2.8, OR-Tools 9.15.
 
-Measured training speed (rollouts on 1 CPU thread, updates on the GPU; `scripts/profile_iteration.py`): 0.36 s per iteration for 6×6 and 0.88 s for 10×10, so a 5,000-iteration run takes about 30 min (6×6) or 75 min (10×10), plus about 1 min and 4 min of validation. Updates on the CPU instead of the GPU make 10×10 iterations about 3× slower.
+Measured training speed (rollouts on 1 CPU thread, updates on the GPU; `scripts/profile_iteration.py`): 0.36 s per iteration for 6×6 and 0.88 s for 10×10, so a 5,000-iteration run takes about 30 min (6×6) or 75 min (10×10), plus about 1 min and 4 min of validation. Measured with two runs side by side: 27–32 min for 6×6 and 71–84 min for 10×10. Updates on the CPU instead of the GPU make 10×10 iterations about 3× slower.
