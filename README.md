@@ -39,6 +39,28 @@ Benchmarks: the 162 public instances (abz, ft, la, orb, swv, ta, yn) are in `dat
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
+`tests/test_trained_model.py` checks the trained models themselves, one question per test (about 30 s):
+feasible schedules, a validator that rejects broken ones, the same answer every time, the saved
+results reproduce exactly, never better than the proven optimum, better than the rules on average,
+runs on a size it never saw, and no peeking at future arrivals or breakdowns.
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests\test_trained_model.py -v
+```
+
+## Demo
+
+One test instance in a few seconds: MPTR, the model, the model with sampling, tabu search and (static)
+the CP-SAT optimum, with makespans, times, the validator's verdict and Gantt charts in `results/demo/`.
+The numbers match the saved experiment results for the same instance.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\demo.py              # static 10x10, test instance 0
+.\.venv\Scripts\python.exe scripts\demo.py --dynamic    # dynamic 10x10, test instance 16
+```
+
+`--size`, `--index` pick another instance, `--samples 0` skips the sampled model, `--show` opens the chart.
+
 ## Training
 
 ```powershell
@@ -82,7 +104,7 @@ The three experiment scripts take `--workers` (default 6 parallel processes); `e
 djssp/        instances, simulator, validator, features, model, PPO, baselines
 configs/      training and evaluation configs
 scripts/      train, prepare_benchmarks, verify_benchmarks, check_search_baselines,
-              exp_static, exp_benchmarks, exp_dynamic, make_figures
+              exp_static, exp_benchmarks, exp_dynamic, make_figures, demo, ...
 models/       the trained models used in the experiments
 results/      reports, experiment CSVs, tables and figures
 tests/        one test file per build step
