@@ -1,0 +1,19 @@
+setting,size,variant,mean_makespan,n,p_vs_full
+static,6,Proposed,59.37,100,
+static,6,No solved disjunctive arcs,59.36,100,0.941480140911316
+static,6,No MLP_a,59.26,100,0.7851614604199225
+static,8,Proposed,80.41,100,
+static,8,No solved disjunctive arcs,80.34,100,0.6458973320540659
+static,8,No MLP_a,80.39,100,0.6771175006314796
+static,10,Proposed,100.61,100,
+static,10,No solved disjunctive arcs,100.88,100,0.5615086673863379
+static,10,No MLP_a,100.91,100,0.37035124433187006
+dynamic,6,Proposed,78.114,500,
+dynamic,6,No solved disjunctive arcs,77.85,500,0.06396511807599492
+dynamic,6,No MLP_a,77.844,500,0.05171531463270469
+dynamic,8,Proposed,106.166,500,
+dynamic,8,No solved disjunctive arcs,105.838,500,0.031207376589181962
+dynamic,8,No MLP_a,105.692,500,0.012813231215018376
+dynamic,10,Proposed,134.096,500,
+dynamic,10,No solved disjunctive arcs,134.242,500,0.7880695836802829
+dynamic,10,No MLP_a,134.232,500,0.7841297910143352

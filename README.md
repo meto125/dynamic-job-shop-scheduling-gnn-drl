@@ -6,15 +6,16 @@ A from-scratch replication of
 
 The specification is [SPEC.md](SPEC.md). Every choice the paper leaves open, and every deviation, is in [DECISIONS.md](DECISIONS.md).
 
-**Status:** build steps 1–10 of SPEC §11 are done (simulator, baselines, features, model, PPO, batched rollouts), with 75 passing tests. The step-7 check is in [results/step7_ab.md](results/step7_ab.md). Step 9 is done: the 6×6 and 10×10 models are trained with both loss setups ([results/full_6x6_ab.md](results/full_6x6_ab.md), [results/full_10x10_ab.md](results/full_10x10_ab.md)), and the E7 ablation variants are retrained ([results/ablations_validation.md](results/ablations_validation.md)). All models are in [models/](models/README.md). Step 10 is done: GA and TS, static and with dynamic re-planning (`djssp/baselines/`). The experiments E2–E7 come next.
+**Status:** build steps 1–10 of SPEC §11 are done (simulator, baselines, features, model, PPO, batched rollouts), with 75 passing tests. The step-7 check is in [results/step7_ab.md](results/step7_ab.md). Step 9 is done: the 6×6 and 10×10 models are trained with both loss setups ([results/full_6x6_ab.md](results/full_6x6_ab.md), [results/full_10x10_ab.md](results/full_10x10_ab.md)), and the E7 ablation variants are retrained ([results/ablations_validation.md](results/ablations_validation.md)). All models are in [models/](models/README.md). Step 10 is done: GA and TS, static and with dynamic re-planning (`djssp/baselines/`). Step 11 is done: the experiments E2–E7 and the extra metrics, with all results in **[results/REPORT.md](results/REPORT.md)**.
 
 ## Differences from the paper you should know about
 
 - **PyTorch Geometric instead of DGL** (DGL is hard to install now). The GNN is written by hand on top of PyG's data batching and scatter utilities.
-- **Loss scaling (DECISIONS T4).** Training uses Algorithm 1 as written: raw returns, and every loss term summed over all steps of all episodes. The paper's Fig. 5 loss and entropy curves fit a different setup (returns z-scored per episode, loss terms averaged per episode), so our loss curves are on a much larger scale than Fig. 5. That setup is available with `--set ppo.return_norm=episode ppo.loss_reduction=episode_mean`, but on 6×6 it learned far worse: best validation makespan 61.1 against 58.5 (`results/full_6x6_ab.md`).
+- **Loss scaling (DECISIONS T4).** The main model ("Proposed") uses Algorithm 1 as written: raw returns, and every loss term summed over all steps of all episodes. The paper's Fig. 5 loss and entropy curves fit a different setup (returns z-scored per episode, loss terms averaged per episode), so our loss curves are on a much larger scale than Fig. 5. That setup is available with `--set ppo.return_norm=episode ppo.loss_reduction=episode_mean`, but on 6×6 it learned far worse: best validation makespan 61.1 against 58.5 (`results/full_6x6_ab.md`). Models trained that way are reported as an extra row, "Proposed (Fig. 5 setup)", in every experiment.
 - **Model selection (DECISIONS T3).** Results are reported for the checkpoint with the best greedy mean makespan on a fixed 100-instance static validation set, evaluated every 100 iterations. The paper does not say how it selected models.
-- **GA and TS** are textbook versions (the paper gives no details), with the time budget of SPEC §6.2. TS evaluates semi-active schedules rather than the SPEC's non-delay decoding, which kept it far from the paper's TS quality (4.4% vs 0.4% above OPT on 6×6; DECISIONS M1b, `results/step10_search_check.md`).
-- **OPT** uses OR-Tools CP-SAT instead of CPLEX.
+- **GA and TS** are textbook versions (the paper gives no details), with the time budget of SPEC §6.2. TS evaluates semi-active schedules rather than the SPEC's non-delay decoding, which kept it far from the paper's TS quality (4.4% vs 0.4% above OPT on 6×6; DECISIONS M1b, `results/step10_search_check.md`). Both get the model's own time on each instance. With fast decoders that is thousands of evaluations, so our GA and TS are much stronger than the paper's at large sizes (12×12: GA 5.1% above OPT against the paper's ≈ 45%, TS 3.3% against 7.1%). In dynamic runs the 50 ms floor per re-plan usually gives them more total time than the model (DECISIONS M2b).
+- **OPT** uses OR-Tools CP-SAT instead of CPLEX. It proves every static test instance optimal and is far faster than the paper's CPLEX: 0.8 s per 12×12 instance, about 1.3× the model's time rather than the paper's 10×.
+- **Test instances** are our own (the paper's are not published), from seeds kept apart from training and validation (DECISIONS S3).
 
 ## Setup (Windows, PowerShell)
 
@@ -46,12 +47,42 @@ Benchmarks: the 162 public instances (abz, ft, la, orb, swv, ta, yn) are in `dat
 
 Runs write `runs/<name>/metrics.csv` (per-iteration reward, makespan, losses, entropy, wall time, validation makespan), TensorBoard events, `best.pt` and `last.pt`.
 
+## Experiments (SPEC §7, §8)
+
+Each script appends to its CSV as instances finish and skips what is already there, so an interrupted run can simply be restarted. GA and TS get the model's time on each instance, so time measurements are only meaningful when nothing else heavy runs on the machine.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\exp_static.py
+```
+
+```powershell
+.\.venv\Scripts\python.exe scripts\exp_benchmarks.py
+```
+
+```powershell
+.\.venv\Scripts\python.exe scripts\exp_dynamic.py
+```
+
+```powershell
+.\.venv\Scripts\python.exe scripts\make_figures.py
+```
+
+- `exp_static.py`: E2, E3, E4 and the static half of E7. CP-SAT optima first (`results/static/opt.csv`), then every method on 100 instances per size, 4×4–12×12 (`results/static/runs.csv`). About 4 min on the development machine (1.5 min of CP-SAT, then 2.6 min).
+- `exp_benchmarks.py`: E5, the 162 public instances with the 10×10 models (`results/benchmarks/runs.csv`). About 7 min; ta71–80 (100×20) take about 15 s per model run.
+- `exp_dynamic.py`: E6, the dynamic half of E7 and the extra metrics. Every method on 500 dynamic instances per size (6×6, 8×8, 10×10), once as generated and once with the breakdowns removed (`results/dynamic/runs.csv`). About 20 min (54,000 schedules).
+- `make_figures.py`: tables (`results/tables/`), figures (`results/figures/`) and `results/REPORT.md`, in a few seconds.
+
+The three experiment scripts take `--workers` (default 6 parallel processes); `exp_static.py` and `exp_dynamic.py` also take `--sizes` and `--count`, and `exp_benchmarks.py` takes `--names`, for a smaller run.
+
 ## Layout
 
 ```
 djssp/        instances, simulator, validator, features, model, PPO, baselines
 configs/      training and evaluation configs
-scripts/      train, prepare_benchmarks, verify_benchmarks, check_search_baselines (experiment scripts come later)
+scripts/      train, prepare_benchmarks, verify_benchmarks, check_search_baselines,
+              exp_static, exp_benchmarks, exp_dynamic, make_figures
+models/       the trained models used in the experiments
+results/      reports, experiment CSVs, tables and figures
 tests/        one test file per build step
 data/         benchmark instances and best-known makespans
 ```
