@@ -71,6 +71,7 @@ Each script appends to its CSV as instances finish and skips what is already the
 - `exp_benchmarks.py`: E5, the 162 public instances with the 10×10 models (`results/benchmarks/runs.csv`). About 7 min; ta71–80 (100×20) take about 15 s per model run.
 - `exp_dynamic.py`: E6, the dynamic half of E7 and the extra metrics. Every method on 500 dynamic instances per size (6×6, 8×8, 10×10), once as generated and once with the breakdowns removed (`results/dynamic/runs.csv`). About 20 min (54,000 schedules).
 - `check_dynamic_budget.py`: reruns the dynamic GA and TS with their total time capped at the model's, and with no search at all, and rescores E6 (`results/dynamic_budget_check.md`, about 5 min; DECISIONS V3). Needs `exp_dynamic.py` first.
+- `exp_sampling.py`: extra, not in the paper. The model as a schedule generator: best of 1 greedy + 50 sampled schedules at every re-planning point, against GA and TS given the same time (`results/sampling.md`, about 35 min; DECISIONS P1).
 - `make_figures.py`: tables (`results/tables/`), figures (`results/figures/`) and `results/REPORT.md`, in a few seconds.
 
 The three experiment scripts take `--workers` (default 6 parallel processes); `exp_static.py` and `exp_dynamic.py` also take `--sizes` and `--count`, and `exp_benchmarks.py` takes `--names`, for a smaller run.

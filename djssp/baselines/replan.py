@@ -66,14 +66,17 @@ def run_replanning(inst: Instance, trace: EventTrace | None, method: str = "ts",
                    event_budget: float | None = 0.05, max_evals: int | None = None,
                    decoder: str | None = None, expected_repair: float | None = None,
                    high: float | None = None, seed: int = 0, total_budget: float | None = None,
-                   expected_replans: int = 1, **search_kw) -> ReplanResult:
+                   expected_replans: int = 1, planner=None, **search_kw) -> ReplanResult:
     """``total_budget`` (seconds), if given, replaces ``event_budget``: each re-plan gets the
     search time still left divided by the re-plans still expected (at least one), so the
     searches never use more than ``total_budget`` in all. Once it is spent, a re-plan returns
-    its starting point (decision M3)."""
+    its starting point (decision M3). ``method="model"`` takes the plans from
+    ``planner(sim, expected_repair, n_replans) -> machine orders`` instead (djssp/sampling.py)."""
     method = method.lower()
-    if method not in ("ts", "ga"):
+    if method not in ("ts", "ga", "model"):
         raise ValueError(f"unknown method {method}")
+    if method == "model" and planner is None:
+        raise ValueError("method 'model' needs a planner")
     if decoder is None:   # decision M1b: TS semi-active, GA non-delay
         decoder = "semiactive" if method == "ts" else "nondelay"
     high = float(inst.high if high is None else high)
@@ -85,7 +88,14 @@ def run_replanning(inst: Instance, trace: EventTrace | None, method: str = "ts",
     n_replans = 0
     plan_time = 0.0
     while not sim.done:
-        if watch.changed(sim):
+        changed = watch.changed(sim)
+        if changed and method == "model":
+            t0 = time.perf_counter()
+            plan = planner(sim, er, n_replans)
+            ptr = [0] * sim.M
+            n_replans += 1
+            plan_time += time.perf_counter() - t0
+        elif changed:
             t0 = time.perf_counter()
             P = SubProblem.from_sim(sim, er)
             limit = event_budget

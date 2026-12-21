@@ -36,6 +36,7 @@ MODEL_METHODS = {             # method name -> model folder pattern ({tr} = trai
     "No solved disjunctive arcs": "ablations/nosd_{tr}",
     "No MLP_a": "ablations/nomlpa_{tr}",
 }
+SAMPLED = "Proposed + sampling"   # followed by " (K)": best of 1 greedy + K sampled schedules
 PDRS = ["FIFO", "LIFO", "SPT", "LPT", "STPT", "LTPT", "LPTR", "MPTR", "LPSR", "MPSR"]
 PAPER_POOL = [PROPOSED, *PDRS, "Random", "GA", "TS"]          # E6b: the paper's 14 methods
 
@@ -140,6 +141,17 @@ def run_method(method: str, case: Case, *, n: int, dynamic: bool, budget: float 
         r.method = method
         return r
     t0 = time.perf_counter()
+    if method.startswith(SAMPLED):         # "Proposed + sampling (K)" (decision P1)
+        from .baselines.replan import run_replanning
+        from .sampling import model_planner
+
+        k = int(method[len(SAMPLED):].strip(" ()"))
+        model, cfg = load_model(MODEL_METHODS[PROPOSED].format(tr=training_size(n)))
+        kw = dict(high=None, ect_from_now=cfg.env.ect_from_now, expected_repair=cfg.env.expected_repair)
+        planner = model_planner(model, samples=k, seed=seed, builder_kw=kw)
+        rr = run_replanning(inst, trace, "model", planner=planner, expected_repair=cfg.env.expected_repair)
+        return Run(method, rr.makespan, rr.sim.start, rr.sim.end, time.perf_counter() - t0,
+                   dict(replans=rr.n_replans, plan_time=rr.plan_time))
     if method in PDRS or method == "CR":
         from .baselines.pdr import run_rule
 
@@ -319,7 +331,7 @@ def run_tasks(fn, tasks: list[tuple], out_csv: Path, key_fields: tuple[str, ...]
         with open(out_csv, newline="", encoding="utf-8") as fh:
             for row in csv.DictReader(fh):
                 done.add(tuple(str(row[k]) for k in key_fields))
-    pending = [t for t in tasks if tuple(str(v) for v in t) not in done]
+    pending = [t for t in tasks if tuple(str(v) for v in t[:len(key_fields)]) not in done]
     print(f"{label}: {len(tasks) - len(pending)} of {len(tasks)} tasks already done, {len(pending)} to run "
           f"on {workers} workers", flush=True)
     if not pending:
