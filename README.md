@@ -70,6 +70,7 @@ Each script appends to its CSV as instances finish and skips what is already the
 - `exp_static.py`: E2, E3, E4 and the static half of E7. CP-SAT optima first (`results/static/opt.csv`), then every method on 100 instances per size, 4×4–12×12 (`results/static/runs.csv`). About 4 min on the development machine (1.5 min of CP-SAT, then 2.6 min).
 - `exp_benchmarks.py`: E5, the 162 public instances with the 10×10 models (`results/benchmarks/runs.csv`). About 7 min; ta71–80 (100×20) take about 15 s per model run.
 - `exp_dynamic.py`: E6, the dynamic half of E7 and the extra metrics. Every method on 500 dynamic instances per size (6×6, 8×8, 10×10), once as generated and once with the breakdowns removed (`results/dynamic/runs.csv`). About 20 min (54,000 schedules).
+- `check_dynamic_budget.py`: reruns the dynamic GA and TS with their total time capped at the model's, and with no search at all, and rescores E6 (`results/dynamic_budget_check.md`, about 5 min; DECISIONS V3). Needs `exp_dynamic.py` first.
 - `make_figures.py`: tables (`results/tables/`), figures (`results/figures/`) and `results/REPORT.md`, in a few seconds.
 
 The three experiment scripts take `--workers` (default 6 parallel processes); `exp_static.py` and `exp_dynamic.py` also take `--sizes` and `--count`, and `exp_benchmarks.py` takes `--names`, for a smaller run.

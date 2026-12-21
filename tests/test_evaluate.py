@@ -75,3 +75,14 @@ def test_recovery_time_and_simple_metrics():
     assert utilization(inst, 10) == pytest.approx(8 / 20)
     end = np.array([[0, 20], [0, 5]])
     assert total_tardiness(inst, None, end) == pytest.approx(max(0, 20 - 7.5) + max(0, 5 - 4.5))
+
+
+@pytest.mark.parametrize("method", ["GA", "TS"])
+def test_total_budget_mode(method):
+    case = dynamic_cases(6, 1)[0]
+    runs = [run_method(method, case, n=6, dynamic=True, budget=0.0, horizon=200, seed=3, budget_mode="total")
+            for _ in range(2)]
+    assert valid(case.instance, case.trace, runs[0])
+    assert np.array_equal(runs[0].start, runs[1].start)      # no search: only the starting point
+    r = run_method(method, case, n=6, dynamic=True, budget=0.05, horizon=200, seed=3, budget_mode="total")
+    assert r.info["plan_time"] < 0.05 + 0.05                  # the cap plus M3 start-up costs

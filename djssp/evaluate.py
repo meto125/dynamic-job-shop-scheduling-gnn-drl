@@ -124,10 +124,13 @@ def count_events(trace: EventTrace | None, horizon: int) -> int:
 
 
 def run_method(method: str, case: Case, *, n: int, dynamic: bool, budget: float | None = None,
-               horizon: int | None = None, seed: int = 0, no_breakdowns: bool = False) -> Run:
+               horizon: int | None = None, seed: int = 0, no_breakdowns: bool = False,
+               budget_mode: str = "floor") -> Run:
     """Run one method on one case. GA/TS only: ``budget`` is the Proposed model's wall time on
     this case and ``horizon`` its makespan. ``no_breakdowns`` drops the breakdowns from the trace
-    (same arrivals), for the breakdown-cost metric."""
+    (same arrivals), for the breakdown-cost metric. ``budget_mode`` (dynamic GA/TS): "floor" splits
+    the budget across the expected re-plans with a 50 ms floor each (decision M2b); "total" caps the
+    total search time at the budget, with no floor (the M2b check)."""
     inst, trace = case.instance, (case.trace if dynamic else None)
     if trace is not None and no_breakdowns:
         trace = trace.without_breakdowns()
@@ -161,9 +164,17 @@ def run_method(method: str, case: Case, *, n: int, dynamic: bool, budget: float 
         from .baselines.replan import run_replanning
 
         events = count_events(trace, 10**9 if horizon is None else horizon)
-        per_event = max(budget / events, EVENT_FLOOR)
-        rr = run_replanning(inst, trace, method.lower(), event_budget=per_event, seed=seed)
-        info = dict(budget=budget, events=events, per_event=per_event, replans=rr.n_replans)
+        if budget_mode == "floor":
+            per_event = max(budget / events, EVENT_FLOOR)
+            rr = run_replanning(inst, trace, method.lower(), event_budget=per_event, seed=seed)
+        elif budget_mode == "total":
+            per_event = budget / events
+            rr = run_replanning(inst, trace, method.lower(), total_budget=budget, expected_replans=events,
+                                seed=seed)
+        else:
+            raise ValueError(f"unknown budget_mode {budget_mode}")
+        info = dict(budget=budget, events=events, per_event=per_event, replans=rr.n_replans,
+                    plan_time=rr.plan_time)
         return Run(method, rr.makespan, rr.sim.start, rr.sim.end, time.perf_counter() - t0, info)
     raise KeyError(f"unknown method {method}")
 

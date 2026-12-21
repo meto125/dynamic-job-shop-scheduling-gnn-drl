@@ -65,7 +65,12 @@ class _EventWatch:
 def run_replanning(inst: Instance, trace: EventTrace | None, method: str = "ts", *,
                    event_budget: float | None = 0.05, max_evals: int | None = None,
                    decoder: str | None = None, expected_repair: float | None = None,
-                   high: float | None = None, seed: int = 0, **search_kw) -> ReplanResult:
+                   high: float | None = None, seed: int = 0, total_budget: float | None = None,
+                   expected_replans: int = 1, **search_kw) -> ReplanResult:
+    """``total_budget`` (seconds), if given, replaces ``event_budget``: each re-plan gets the
+    search time still left divided by the re-plans still expected (at least one), so the
+    searches never use more than ``total_budget`` in all. Once it is spent, a re-plan returns
+    its starting point (decision M3)."""
     method = method.lower()
     if method not in ("ts", "ga"):
         raise ValueError(f"unknown method {method}")
@@ -83,7 +88,10 @@ def run_replanning(inst: Instance, trace: EventTrace | None, method: str = "ts",
         if watch.changed(sim):
             t0 = time.perf_counter()
             P = SubProblem.from_sim(sim, er)
-            kw = dict(time_limit=event_budget, max_evals=max_evals, decoder=decoder,
+            limit = event_budget
+            if total_budget is not None:
+                limit = max(0.0, total_budget - plan_time) / max(1, expected_replans - n_replans)
+            kw = dict(time_limit=limit, max_evals=max_evals, decoder=decoder,
                       seed=seed + 7919 * n_replans, **search_kw)
             res = tabu_search(P, **kw) if method == "ts" else genetic_algorithm(P, **kw)
             plan = [list(o) for o in res.schedule.orders]
